@@ -1,0 +1,394 @@
+{
+  "name": "Automated Social Media Content Generation with Image",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            {
+              "name": "x-freepik-api-key",
+              "value": "[REDACTED_FREEPIK_API_KEY]"
+            }
+          "__rl": true,
+          "value": "1Yo2RhBc_k81Zrx5FUTLTUrZ7_Ft77q_GeN6KeJMv4Mg",
+          "mode": "list",
+          "cachedResultName": "Automated Social Media Content Generation with Image",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d[REDACTED_GOOGLE_SHEETS_ID]edit?usp=drivesdk"
+          },
+            "__rl": true,
+            "value": "[REDACTED_GOOGLE_SHEETS_ID]",
+            "mode": "list",
+            "cachedResultName": "Automated Social Media Content Generation with Image",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/[REDACTED_GOOGLE_SHEETS_ID]/edit?usp=drivesdk"
+          },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d[REDACTED_GOOGLE_SHEETS_ID]edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f840024c-fa80-479e-a47c-3f649d013e0b",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "1Y4RwWyYSZ0Fqwrt",
+          "name": "Google Sheets Trigger account 1925"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1504,
+        0
+      ],
+      "id": "f4dc28c4-59bf-4312-a8c2-fc1f15dc1b31",
+      "name": "Wait For Image",
+      "webhookId": "5e105210-4504-45ee-8c5d-c3b5c723a5ce"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.freepik.com/v1/ai/mystic/{{ $json.data.task_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-freepik-api-key",
+              "value": "[REDACTED_FREEPIK_API_KEY]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1728,
+        0
+      ],
+      "id": "aae45920-186d-4ae6-bc11-c28cb6a85bf4",
+      "name": "Check Status"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.generated[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1952,
+        0
+      ],
+      "id": "04a510e6-e160-445d-87cd-36ca8d94646e",
+      "name": "download image"
+    },
+    {
+      "parameters": {
+        "person": "5bOsnV9P6P",
+        "text": "={{ $('Create LinkedIn Post Content').item.json.text }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        2176,
+        0
+      ],
+      "id": "f59f4667-1548-4192-ba22-fa1ce3a6d273",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "9iq5fjOGiCbI1e7O",
+          "name": "LinkedIn account 1308"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        296,
+        224
+      ],
+      "id": "6f15a46e-0160-4408-922a-0d98e1a42e5c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T1uyGFyqOUckelWk",
+          "name": "Google Gemini(PaLM) Api account 6274"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=summarize this article {{ $json.newslink }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        224,
+        0
+      ],
+      "id": "80bb1ee3-d3d4-4ef0-af27-c7905c187395",
+      "name": "Summarize Article"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        648,
+        224
+      ],
+      "id": "bf9c0187-c1a3-49fc-9bcf-51447825b0d5",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T1uyGFyqOUckelWk",
+          "name": "Google Gemini(PaLM) Api account 6274"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Assume the role of an Industry expert and create a ready-to-post LinkedIn content discussing key points from the provided news article relevant to artificial intelligence. The post should provide insightful analysis, connect with current industry trends, and encourage professional engagement. Highlight notable implications for the industry and include a professional call to action.\nMake the post informative, structured, under 3000 characters, and ready to copy-paste directly to LinkedIn without any modifications.\nArticle summary:  {{ $json.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        576,
+        0
+      ],
+      "id": "91a6cdfb-47a5-4a27-a067-0bf988ecfa77",
+      "name": "Create LinkedIn Post Content"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a concise image prompt (max 50 words) for a LinkedIn post visual based on this AI article summary. Focus on modern, professional imagery with technology/business themes. Use clear descriptive terms suitable for AI image generation. {{ $json.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        928,
+        0
+      ],
+      "id": "89aec43d-6855-441d-a92a-3a1d035a0af1",
+      "name": "Generate Image Prompt"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        224
+      ],
+      "id": "e77a9cbe-e3c5-4d8d-a576-abbdc0ef5e46",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T1uyGFyqOUckelWk",
+          "name": "Google Gemini(PaLM) Api account 6274"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.freepik.com/v1/ai/mystic",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-freepik-api-key",
+              "value": "[REDACTED_FREEPIK_API_KEY]"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1280,
+        0
+      ],
+      "id": "af0d91b0-1fb8-4196-ae9d-076e3a33075e",
+      "name": "Generate Image"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Wait For Image": {
+      "main": [
+        [
+          {
+            "node": "Check Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status": {
+      "main": [
+        [
+          {
+            "node": "download image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "download image": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Summarize Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarize Article",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Article": {
+      "main": [
+        [
+          {
+            "node": "Create LinkedIn Post Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Create LinkedIn Post Content",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create LinkedIn Post Content": {
+      "main": [
+        [
+          {
+            "node": "Generate Image Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Image Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image Prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image": {
+      "main": [
+        [
+          {
+            "node": "Wait For Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9eb5d38f-1b52-43d5-ab7d-cc58ef5465b2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "969257b09ad2942bbaff2e2288304f4969030574d109cdeca05bf11f630884df"
+  },
+  "id": "JUu8nwvjscovKPks",
+  "tags": []
+}

@@ -1,0 +1,277 @@
+{
+  "name": "song generation",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -384,
+        16
+      ],
+      "id": "7f64d4db-9bc3-4fa0-ab88-ff9fb3c4c7b3",
+      "name": "When chat message received",
+      "webhookId": "eb9c61aa-02d2-471e-ba8d-bc46baabbd4b"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        240
+      ],
+      "id": "55ff070e-9669-4edb-af0e-d44e6a79225b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1O9Ec4NDi6W33v7N",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a Lyrics Generation Agent.  Your task is to take the user's request and generate complete song lyrics based on their input.  Instructions: - Generate full song lyrics with verses, chorus, and bridge as appropriate - Keep the lyrics relevant to the user's theme/topic - Make the lyrics creative and engaging - Output only the lyrics text, nothing else - No extra formatting, just plain lyrics  Example Input: \"Create a rap song about crypto in a fast style\"  Example Output: [Verse 1] Crypto rising, numbers flying high Blockchain dreams reaching for the sky Bitcoin pumping, altcoins in the race Digital money taking center stage  [Chorus] To the moon we go, never looking back Crypto life, staying on track HODL strong through the ups and downs Digital gold, wearing the crown  [Verse 2] Smart contracts running through the night DeFi protocols burning bright NFTs and tokens everywhere Crypto future beyond compare"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -160,
+        16
+      ],
+      "id": "9d3876cb-0cd6-46c2-a68d-a18a14e2fa9d",
+      "name": "Generate Lyrics"
+    },
+    {
+      "parameters": {
+        "amount": 4,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        16
+      ],
+      "id": "5b089543-284f-4c21-be9e-1c8e5047f4e6",
+      "name": "Wait",
+      "webhookId": "61a21874-b0bb-40d2-af22-d97366f0b111"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sunoapi.org/api/v1/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer [REDACTED_SUNO_API_KEY]"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "style",
+              "value": "Classical"
+            },
+            {
+              "name": "title",
+              "value": "Peaceful Piano Meditation"
+            },
+            {
+              "name": "customMode",
+              "value": "true"
+            },
+            {
+              "name": "instrumental",
+              "value": "true"
+            },
+            {
+              "name": "model",
+              "value": "V3_5"
+            },
+            {
+              "name": "negativeTags",
+              "value": "Heavy Metal, Upbeat Drums"
+            },
+            {
+              "name": "callBackUrl",
+              "value": "https://api.example.com/callback"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        192,
+        16
+      ],
+      "id": "5bfab148-2114-48f8-aec3-cfa725810b22",
+      "name": "Music Generator"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.sunoapi.org/api/v1/generate/record-info",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer [REDACTED_SUNO_API_KEY]"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        640,
+        16
+      ],
+      "id": "faea69f2-de3d-4ea0-8b5d-85f754270dbb",
+      "name": "Validate audio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.response.sunoData[0].audioUrl }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        864,
+        16
+      ],
+      "id": "0824a9b4-1015-48a2-af93-cd3c50be31b2",
+      "name": "Downloader"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Generate Lyrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Lyrics",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Lyrics": {
+      "main": [
+        [
+          {
+            "node": "Music Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Validate audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Music Generator": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate audio": {
+      "main": [
+        [
+          {
+            "node": "Downloader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "c05b6077-65a2-4648-9f40-05c190750d00",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "43a070101315257fb8f934dab3d7eb2771de5d355910af67cb22c79e82294976"
+  },
+  "id": "K2Hd9Ln7Cge6jhLRA7zc8",
+  "tags": []
+}

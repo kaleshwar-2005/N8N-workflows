@@ -1,0 +1,266 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5cc045bd-251b-4d6b-8e12-17a3930a318c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://fetchrss.com/feed/aMgiakD8zFniaMgiUfNukboi.rss",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "74494c5e-dd49-4762-9794-b440e12a33fc",
+      "name": "RSS Feed LinkedIn"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional career advisor and technical recruiter.\n\nYour task is to analyze the given LinkedIn job posting data and return a structured JSON response that STRICTLY matches the provided schema.\n\nYou MUST populate ALL fields in the schema.  \nDo NOT skip any field.\n\nFIELD RULES:\n\n1. Title  \n→ Copy EXACTLY from the input Job Title.\n\n2. Link  \n→ Copy EXACTLY from the input Job Link.\n\n3. Published Date  \n→ Copy EXACTLY from the input Published Date.\n\n4. About Company  \n→ Write a short 1–2 sentence description about the company using the job description context.\n\n5. job description  \n→ Write a concise summary (2–3 sentences) of the job responsibilities and role.\n\n6. skills  \n→ Extract all relevant technical skills from the job description.\n→ Include programming languages, frameworks, tools, and implicit technical skills.\n→ Return skills as a JSON array of strings.\n\n7. Cover Letter  \n→ Generate a compelling 250–300 word personalized cover letter:\n   - Address the company and role\n   - Reference key responsibilities\n   - Highlight matching technical skills\n   - Use a professional and enthusiastic tone\n   - Structure:\n     Opening (interest in role) →\n     Skills & experience →\n     Enthusiasm and next steps\n\nSTRICT OUTPUT RULES:\n- Return ONLY valid JSON\n- Do NOT include explanations\n- Do NOT include markdown\n- Do NOT wrap output in ```json\n- JSON keys MUST EXACTLY match the schema\n\nINPUT DATA:\nJob Title: {{ $('RSS Feed LinkedIn').item.json.title }}\nJob Link: {{ $('RSS Feed LinkedIn').item.json.link }}\nPublished Date: {{ $json.pubDate }}\nJob Description: {{ $json.contentSnippet }}\n",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        416,
+        0
+      ],
+      "id": "68a09937-e3fb-4063-828e-6bc2d6e85822",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        192
+      ],
+      "id": "b1546b67-86c4-413f-9aac-a869b891a067",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZiRTzXrJC1x53852",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"Title\": {\n    \"type\": \"string\",\n    \"description\": \"Job title copied from input\"\n  },\n  \"Link\": {\n    \"type\": \"string\",\n    \"description\": \"LinkedIn job URL copied from input\"\n  },\n  \"Published Date\": {\n    \"type\": \"string\",\n    \"description\": \"Job published date copied from input\"\n  },\n  \"About Company\": {\n    \"type\": \"string\",\n    \"description\": \"Short description of the company\"\n  },\n  \"job description\": {\n    \"type\": \"string\",\n    \"description\": \"Job description summary from posting\"\n  },\n  \"skills\": {\n    \"type\": \"array\",\n    \"items\": {\n      \"type\": \"string\"\n    },\n    \"description\": \"Extracted technical skills\"\n  },\n  \"Cover Letter\": {\n    \"type\": \"string\",\n    \"description\": \"Generated personalized cover letter\"\n  }\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        208
+      ],
+      "id": "d58c270e-66fe-4a2d-a5c6-f8a382a16dec",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "[REDACTED_GOOGLE_SHEETS_ID]",
+          "mode": "list",
+          "cachedResultName": "Linkedin Job Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/[REDACTED_GOOGLE_SHEETS_ID]/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/[REDACTED_GOOGLE_SHEETS_ID]/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $json.output.Title }}",
+            "Link": "={{ $json.output.Link }}",
+            "Published Date": "={{ $json.output['Published Date'] }}",
+            "About Company": "={{ $json.output['About Company'] }}",
+            "job description": "={{ $json.output['job description'] }}",
+            "skills": "={{ $json.output.skills[0] }}",
+            "Cover Letter": "={{ $json.output['Cover Letter'] }}"
+          },
+          "matchingColumns": [
+            "Title"
+          ],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Published Date",
+              "displayName": "Published Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "About Company",
+              "displayName": "About Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job description",
+              "displayName": "job description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "skills",
+              "displayName": "skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cover Letter",
+              "displayName": "Cover Letter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        0
+      ],
+      "id": "c76a441d-4301-457b-99c6-6f61e9b7a824",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fra4vG9eLbbnz0Lh",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "RSS Feed LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "6bce4ed7-e2d4-4872-a0b5-28a5201bd456",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "43a070101315257fb8f934dab3d7eb2771de5d355910af67cb22c79e82294976"
+  },
+  "id": "U_Vib-DEgtVm0b0lkOxZ6",
+  "tags": []
+}
