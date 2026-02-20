@@ -1,0 +1,4 @@
+﻿repo_clean2/
+cleaned_files_backup/
+*.txt
+.git-filter-replace*
